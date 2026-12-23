@@ -1,0 +1,8 @@
+{
+    "name": "ragquest",
+    "private": true,
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ]
+}
