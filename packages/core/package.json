@@ -7,6 +7,9 @@
         "typecheck": "tsc --noEmit",
         "test": "vitest run"
     },
+    "exports": {
+        ".": "./src/teachingChunks.ts"
+    },
     "devDependencies": {
         "vitest": "^4.1.12"
     }
