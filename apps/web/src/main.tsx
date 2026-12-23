@@ -2,6 +2,7 @@ import {useState, type FormEvent} from "react";
 import {createRoot} from "react-dom/client";
 import {networkingLesson} from "./demo/networkingLesson";
 import { buildTeachingChunks } from "@ragquest/core";
+import { ChunkExcerpt } from "./features/chunking/ChunkExcerpt";
 
 const INITIAL_SIZE = 16;
 const INITIAL_OVERLAP = 4;
@@ -90,7 +91,7 @@ function App() {
                     {run.size} tokens, overlap {run.overlap} tokens.
                     </p>
                 <ul>
-                    {run.chunks.map((chunk) => (
+                    {run.chunks.map((chunk, index) => (
                         <li key={chunk.id}>
                             <h3>Chunk {chunk.id}</h3>
                             <dl>
@@ -99,7 +100,11 @@ function App() {
                                 <dt>Source offsets (UTF-16)</dt>
                                 <dd>[{chunk.startOffset}, {chunk.endOffset})</dd>
                             </dl>
-                            <p style={{whiteSpace: "pre-wrap"}}>{chunk.text}</p>
+                            <ChunkExcerpt
+                                chunk={chunk}
+                                previousChunk={run.chunks[index - 1]}
+                                nextChunk={run.chunks[index + 1]}
+                            />
                         </li>
                     ))}
                 </ul>
