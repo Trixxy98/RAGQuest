@@ -15,10 +15,75 @@ function createChunkRun(size: number, overlap: number) {
     };
 }
 
-function App() {
-    const [run, setRun] = useState(() => 
-        createChunkRun(INITIAL_SIZE, INITIAL_OVERLAP),
+type ChunkRun = ReturnType<typeof createChunkRun>;
+
+function summarizeRun(run: ChunkRun) {
+    const chunkCount = run.chunks.length;
+    const tokenOccurrences = run.chunks.reduce(
+        (total, {tokenRange}) => total + tokenRange.end - tokenRange.start,
+        0,
     );
+    const sourceTokenCount = run.chunks.at(-1)?.tokenRange.end ?? 0;
+
+    return {
+        chunkCount,
+        averageSize: chunkCount === 0 ? 0 : tokenOccurrences / chunkCount,
+        duplicateTokens: tokenOccurrences - sourceTokenCount,
+    };
+}
+
+function RunComparison({
+    previous,
+    current,
+}: {
+    previous: ChunkRun;
+    current: ChunkRun;
+}) {
+    const before = summarizeRun(previous);
+    const after = summarizeRun(current);
+
+    const rows = [
+        ["Window size (tokens)", previous.size, current.size],
+        ["Overlap (tokens)", previous.overlap, current.overlap],
+        ["Chunk count", before.chunkCount, after.chunkCount],
+        ["Average chunk size (tokens)", before.averageSize.toFixed(1), after.averageSize.toFixed(1)],
+        ["Duplicated token occurrences", before.duplicateTokens, after.duplicateTokens],
+    ] as const;
+
+    return (
+        <table>
+            <caption>Compare chunking runs</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Metric</th>
+                    <th scope="col">Previous run</th>
+                    <th scope="col">Current run</th>
+                </tr>
+            </thead>
+            <tbody>
+                {rows.map(([label, previousValue, currentValue]) => (
+                    <tr key={label}>
+                        <th scope="row">{label}</th>
+                        <th>{previousValue}</th>
+                        <th>{currentValue}</th>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    );
+}
+
+function App() {
+    const [runs, setRuns] = useState<{
+        current: ChunkRun;
+        previous: ChunkRun | null;
+    }>(() => ({
+        current: createChunkRun(INITIAL_SIZE, INITIAL_OVERLAP),
+        previous: null,
+    }));
+
+    const {current: run, previous: previousRun} = runs;
+
     const [error, setError] = useState<string | null>(null);
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -29,7 +94,13 @@ function App() {
         const overlap = Number(formData.get("overlap"));
 
         try {
-            setRun(createChunkRun(size, overlap));
+            const nextRun = createChunkRun(size, overlap);
+
+            setRuns(({current}) => ({
+                current: nextRun,
+                previous: current,
+            }));
+
             setError(null);
         } catch (error) {
             if (!(error instanceof RangeError)) {
@@ -89,6 +160,7 @@ function App() {
                     <p>
                     Teaching tokenizer (whitespace-based). Last successful run: window size{" "}
                     {run.size} tokens, overlap {run.overlap} tokens.
+                    {previousRun && <RunComparison previous={previousRun} current={run}/>}
                     </p>
                 <ul>
                     {run.chunks.map((chunk, index) => (
