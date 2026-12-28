@@ -84,6 +84,13 @@ function App() {
 
     const {current: run, previous: previousRun} = runs;
 
+    const [inspectedRun, setInspectedRun] = useState<"current" | "previous">(
+        "current",
+    );
+
+    const displayedRun =
+        inspectedRun === "previous" && previousRun ? previousRun : run;
+
     const [error, setError] = useState<string | null>(null);
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -100,6 +107,8 @@ function App() {
                 current: nextRun,
                 previous: current,
             }));
+
+            setInspectedRun("current");
 
             setError(null);
         } catch (error) {
@@ -162,8 +171,38 @@ function App() {
                     {run.size} tokens, overlap {run.overlap} tokens.
                     {previousRun && <RunComparison previous={previousRun} current={run}/>}
                     </p>
+
+                    {previousRun && (
+                        <fieldset>
+                            <legend>Inspect chunks from</legend>
+
+                            <label>
+                                <input
+                                 type="radio"
+                                 name="inspected-run"
+                                 checked={inspectedRun === "previous"}
+                                 onChange={() => setInspectedRun("previous")}
+                                 />
+                                 Previous Run
+                            </label>
+
+                            <label>
+                                <input
+                                 type="radio"
+                                 name="inspected-run"
+                                 checked={inspectedRun === "current"}
+                                 onChange={() => setInspectedRun("current")}/>
+                                 Current run
+                            </label>
+
+                            <p>
+                                Window size: {displayedRun.size} tokens.
+                                Overlap: {displayedRun.overlap} tokens.
+                            </p>
+                        </fieldset>
+                    )}
                 <ul>
-                    {run.chunks.map((chunk, index) => (
+                    {displayedRun.chunks.map((chunk, index) => (
                         <li key={chunk.id}>
                             <h3>Chunk {chunk.id}</h3>
                             <dl>
@@ -174,8 +213,8 @@ function App() {
                             </dl>
                             <ChunkExcerpt
                                 chunk={chunk}
-                                previousChunk={run.chunks[index - 1]}
-                                nextChunk={run.chunks[index + 1]}
+                                previousChunk={displayedRun.chunks[index - 1]}
+                                nextChunk={displayedRun.chunks[index + 1]}
                             />
                         </li>
                     ))}
