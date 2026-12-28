@@ -7,11 +7,12 @@ import { ChunkExcerpt } from "./features/chunking/ChunkExcerpt";
 const INITIAL_SIZE = 16;
 const INITIAL_OVERLAP = 4;
 
-function createChunkRun(size: number, overlap: number) {
+function createChunkRun(source: string, size: number, overlap: number) {
     return {
+        source,
         size,
         overlap,
-        chunks: buildTeachingChunks(networkingLesson.text, size, overlap),
+        chunks: buildTeachingChunks(source, size, overlap),
     };
 }
 
@@ -78,7 +79,7 @@ function App() {
         current: ChunkRun;
         previous: ChunkRun | null;
     }>(() => ({
-        current: createChunkRun(INITIAL_SIZE, INITIAL_OVERLAP),
+        current: createChunkRun(networkingLesson.text, INITIAL_SIZE, INITIAL_OVERLAP),
         previous: null,
     }));
 
@@ -97,15 +98,21 @@ function App() {
         event.preventDefault();
 
         const formData = new FormData(event.currentTarget);
+        const source = formData.get("source");
+
+        if (typeof source !== "string" || source.trim() === "") {
+            setError("Enter or paste a document before running chunking.");
+            return;
+        }
         const size = Number(formData.get("size"));
         const overlap = Number(formData.get("overlap"));
 
         try {
-            const nextRun = createChunkRun(size, overlap);
+            const nextRun = createChunkRun(source,size, overlap);
 
             setRuns(({current}) => ({
                 current: nextRun,
-                previous: current,
+                previous: current.source === source ? current : null,
             }));
 
             setInspectedRun("current");
@@ -126,14 +133,23 @@ function App() {
             <section aria-labelledby="document-library-heading">
                 <h2 id="document-library-heading">Document Library</h2>
 
-                <article>
-                    <h3>{networkingLesson.title}</h3>
-                    <p style={{whiteSpace: "pre-wrap"}}>{networkingLesson.text}</p>
-                </article>
+                <label htmlFor="source-text">Document text</label>
+                <textarea
+                 id="source-text"
+                 name="source"
+                 form="chunking-form"
+                 rows={8}
+                 defaultValue={networkingLesson.text}
+                 />
+
+                 <details>
+                    <summary>Source used for displayed chunks</summary>
+                    <p style={{whiteSpace: "pre-wrap"}}>{displayedRun.source}</p>
+                 </details>
             </section>
             <section aria-labelledby="chunking-factory-heading">
                 <h2 id="chunking-factory-heading">Chunking Factory</h2>
-                <form onSubmit={handleSubmit}>
+                <form id="chunking-form" onSubmit={handleSubmit}>
                     <p>
                         <label htmlFor="chunk-size">Window size (tokens)</label>{" "}
                         <input
