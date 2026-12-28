@@ -29,7 +29,7 @@ export function ChunkExcerpt({
 
     return (
         <>
-            <p>
+            <p style={{whiteSpace: "pre-wrap"}}>
                 {prefixEnd > 0 && <mark>{chunk.text.slice(0, prefixEnd)}</mark>}
                 {chunk.text.slice(prefixEnd, suffixStart)}
                 {suffixStart < chunk.text.length && (

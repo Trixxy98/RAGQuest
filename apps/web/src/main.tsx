@@ -1,78 +1,14 @@
 import {useState, type FormEvent} from "react";
 import {createRoot} from "react-dom/client";
 import {networkingLesson} from "./demo/networkingLesson";
-import { buildTeachingChunks } from "@ragquest/core";
 import { ChunkExcerpt } from "./features/chunking/ChunkExcerpt";
+import { createChunkRun, type ChunkRun } from "./features/chunking/chunkRun";
+import {RunComparison} from "./features/chunking/RunComparison";
+import { SourceInspector } from "./features/chunking/SourceInspector";
 
 const INITIAL_SIZE = 16;
 const INITIAL_OVERLAP = 4;
 
-function createChunkRun(source: string, size: number, overlap: number) {
-    return {
-        source,
-        size,
-        overlap,
-        chunks: buildTeachingChunks(source, size, overlap),
-    };
-}
-
-type ChunkRun = ReturnType<typeof createChunkRun>;
-
-function summarizeRun(run: ChunkRun) {
-    const chunkCount = run.chunks.length;
-    const tokenOccurrences = run.chunks.reduce(
-        (total, {tokenRange}) => total + tokenRange.end - tokenRange.start,
-        0,
-    );
-    const sourceTokenCount = run.chunks.at(-1)?.tokenRange.end ?? 0;
-
-    return {
-        chunkCount,
-        averageSize: chunkCount === 0 ? 0 : tokenOccurrences / chunkCount,
-        duplicateTokens: tokenOccurrences - sourceTokenCount,
-    };
-}
-
-function RunComparison({
-    previous,
-    current,
-}: {
-    previous: ChunkRun;
-    current: ChunkRun;
-}) {
-    const before = summarizeRun(previous);
-    const after = summarizeRun(current);
-
-    const rows = [
-        ["Window size (tokens)", previous.size, current.size],
-        ["Overlap (tokens)", previous.overlap, current.overlap],
-        ["Chunk count", before.chunkCount, after.chunkCount],
-        ["Average chunk size (tokens)", before.averageSize.toFixed(1), after.averageSize.toFixed(1)],
-        ["Duplicated token occurrences", before.duplicateTokens, after.duplicateTokens],
-    ] as const;
-
-    return (
-        <table>
-            <caption>Compare chunking runs</caption>
-            <thead>
-                <tr>
-                    <th scope="col">Metric</th>
-                    <th scope="col">Previous run</th>
-                    <th scope="col">Current run</th>
-                </tr>
-            </thead>
-            <tbody>
-                {rows.map(([label, previousValue, currentValue]) => (
-                    <tr key={label}>
-                        <th scope="row">{label}</th>
-                        <th>{previousValue}</th>
-                        <th>{currentValue}</th>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
-    );
-}
 
 function App() {
     const [runs, setRuns] = useState<{
@@ -142,10 +78,7 @@ function App() {
                  defaultValue={networkingLesson.text}
                  />
 
-                 <details>
-                    <summary>Source used for displayed chunks</summary>
-                    <p style={{whiteSpace: "pre-wrap"}}>{displayedRun.source}</p>
-                 </details>
+                 <SourceInspector run={displayedRun} />
             </section>
             <section aria-labelledby="chunking-factory-heading">
                 <h2 id="chunking-factory-heading">Chunking Factory</h2>
@@ -183,10 +116,11 @@ function App() {
                     {error && <p role="alert">{error}</p>}
 
                     <p>
-                    Teaching tokenizer (whitespace-based). Last successful run: window size{" "}
-                    {run.size} tokens, overlap {run.overlap} tokens.
-                    {previousRun && <RunComparison previous={previousRun} current={run}/>}
+                        Teaching tokenizer (whitespace-based). Last successful run: window size{" "}
+                        {run.size} tokens, overlap {run.overlap} tokens.
                     </p>
+
+                    {previousRun && <RunComparison previous={previousRun} current={run} />}
 
                     {previousRun && (
                         <fieldset>
