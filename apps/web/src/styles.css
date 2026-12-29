@@ -115,3 +115,33 @@
     padding-block: 0.75rem;
     border-top: 1px solid #acbdc5;
   }
+
+  .town-map {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 60rem;
+    aspect-ratio: 480/144;
+    justify-self: center;
+  }
+
+  .town-map canvas {
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .station-nav {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+  
+  .station-nav a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  
+  main > section > h2 {
+    scroll-margin-top: 1rem;
+  }

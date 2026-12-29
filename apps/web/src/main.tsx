@@ -5,6 +5,7 @@ import { ChunkExcerpt } from "./features/chunking/ChunkExcerpt";
 import { createChunkRun, type ChunkRun } from "./features/chunking/chunkRun";
 import {RunComparison} from "./features/chunking/RunComparison";
 import { SourceInspector } from "./features/chunking/SourceInspector";
+import { TownMap } from "./game/TownMap";
 
 const INITIAL_SIZE = 16;
 const INITIAL_OVERLAP = 4;
@@ -65,9 +66,10 @@ function App() {
     return (
         <main>
             <h1>RAGQuest</h1>
+            <TownMap />
 
             <section aria-labelledby="document-library-heading">
-                <h2 id="document-library-heading">Document Library</h2>
+                <h2 id="document-library-heading" tabIndex={-1}>Document Library</h2>
 
                 <label htmlFor="source-text">Document text</label>
                 <textarea
@@ -81,7 +83,7 @@ function App() {
                  <SourceInspector run={displayedRun} />
             </section>
             <section aria-labelledby="chunking-factory-heading">
-                <h2 id="chunking-factory-heading">Chunking Factory</h2>
+                <h2 id="chunking-factory-heading" tabIndex={-1}>Chunking Factory</h2>
                 <form id="chunking-form" onSubmit={handleSubmit}>
                     <p>
                         <label htmlFor="chunk-size">Window size (tokens)</label>{" "}
