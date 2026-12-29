@@ -29,7 +29,17 @@ function App() {
     const displayedRun =
         inspectedRun === "previous" && previousRun ? previousRun : run;
 
+    const [replayCount, setReplayCount] = useState<number | null>(null);
+
+    const totalChunks = displayedRun.chunks.length;
+    const visibleCount = replayCount ?? totalChunks;
+
     const [error, setError] = useState<string | null>(null);
+
+    function inspectRun(selection: "current" | "previous") {
+        setInspectedRun(selection);
+        setReplayCount(null);
+    }
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -53,6 +63,7 @@ function App() {
             }));
 
             setInspectedRun("current");
+            setReplayCount(null);
 
             setError(null);
         } catch (error) {
@@ -133,7 +144,7 @@ function App() {
                                  type="radio"
                                  name="inspected-run"
                                  checked={inspectedRun === "previous"}
-                                 onChange={() => setInspectedRun("previous")}
+                                 onChange={() => inspectRun("previous")}
                                  />
                                  Previous Run
                             </label>
@@ -143,7 +154,7 @@ function App() {
                                  type="radio"
                                  name="inspected-run"
                                  checked={inspectedRun === "current"}
-                                 onChange={() => setInspectedRun("current")}/>
+                                 onChange={() => inspectRun("current")}/>
                                  Current run
                             </label>
 
@@ -153,8 +164,34 @@ function App() {
                             </p>
                         </fieldset>
                     )}
+
+                    <div role="group" aria-label="Chunk playback">
+                    <button type="button" onClick={() => setReplayCount(1)}>
+                        Replay from first chunk
+                    </button>{" "}
+
+                    <button
+                        type="button"
+                        disabled={visibleCount >= totalChunks}
+                        onClick={() => setReplayCount(visibleCount + 1)}
+                    >
+                        Next chunk
+                    </button>{" "}
+
+                    <button
+                        type="button"
+                        disabled={visibleCount >= totalChunks}
+                        onClick={() => setReplayCount(null)}
+                    >
+                        Show all
+                    </button>
+
+                    <p role="status">
+                        Showing {visibleCount} of {totalChunks} chunks.
+                    </p>
+                    </div>
                 <ul>
-                    {displayedRun.chunks.map((chunk, index) => (
+                    {displayedRun.chunks.slice(0, visibleCount).map((chunk, index) => (
                         <li key={chunk.id}>
                             <h3>Chunk {chunk.id}</h3>
                             <dl>

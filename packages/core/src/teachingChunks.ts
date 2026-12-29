@@ -13,7 +13,7 @@ export function buildTeachingChunks(
     source: string,
     size: number,
     overlap: number,
-): TeachingChunk[] {
+): readonly TeachingChunk[] {
     const tokens = tokenizeTeachingText(source);
     const ranges = getFixedWindowRanges(tokens.length, size, overlap);
 
