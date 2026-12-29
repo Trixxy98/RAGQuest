@@ -2,6 +2,14 @@ import Phaser from "phaser";
 import {stations, type StationId} from "./stations";
 
 export class TownScene extends Phaser.Scene {
+    private playbackProgress = 0;
+    private progressBar?: Phaser.GameObjects.Rectangle;
+
+    setPlaybackProgress(fraction: number) {
+        this.playbackProgress = fraction;
+        this.progressBar?.setScale(fraction, 1);
+    }
+
     constructor(private readonly onSelectStation: (id: StationId) => void) {
         super("town");
     }
@@ -48,5 +56,12 @@ export class TownScene extends Phaser.Scene {
                 .setInteractive({useHandCursor: true})
                 .on("pointerup", () => this.onSelectStation(station.id));
         }
+
+        this.add.rectangle(320, 44, 80, 8, 0xacbdc5).setOrigin(0, 0.5);
+
+        this.progressBar = this.add
+            .rectangle(320, 44, 80, 8, 0x14566a)
+            .setOrigin(0, 0.5)
+            .setScale(this.playbackProgress, 1);
     }
 }

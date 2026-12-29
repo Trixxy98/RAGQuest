@@ -96,7 +96,7 @@ function App() {
     return (
         <main>
             <h1>RAGQuest</h1>
-            <TownMap />
+            <TownMap progress={totalChunks === 0 ? 0 : visibleCount / totalChunks} />
 
             <section aria-labelledby="document-library-heading">
                 <h2 id="document-library-heading" tabIndex={-1}>Document Library</h2>

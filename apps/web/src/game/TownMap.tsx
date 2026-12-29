@@ -12,12 +12,16 @@ function visitStation(id: StationId) {
     heading.scrollIntoView({block: "start"});
 }
 
-export function TownMap() {
+export function TownMap({progress}: {progress: number}) {
+    const sceneRef = useRef<TownScene | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const container = containerRef.current;
         if (!container) return;
+
+        const scene = new TownScene(visitStation);
+        sceneRef.current = scene;
 
         const game = new Phaser.Game({
             type: Phaser.AUTO,
@@ -29,13 +33,18 @@ export function TownMap() {
                 mode: Phaser.Scale.FIT,
                 autoCenter: Phaser.Scale.CENTER_BOTH,
             },
-            scene: new TownScene(visitStation),
+            scene,
         });
 
         return () => {
+            sceneRef.current = null;
             game.destroy(true);
         };
     }, []);
+
+    useEffect(() => {
+        sceneRef.current?.setPlaybackProgress(progress);
+    }, [progress]);
 
     return (
         <>
