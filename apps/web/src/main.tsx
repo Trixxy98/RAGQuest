@@ -1,4 +1,4 @@
-import {useState, type FormEvent} from "react";
+import {useEffect, useState, type FormEvent} from "react";
 import {createRoot} from "react-dom/client";
 import {networkingLesson} from "./demo/networkingLesson";
 import { ChunkExcerpt } from "./features/chunking/ChunkExcerpt";
@@ -34,10 +34,28 @@ function App() {
     const totalChunks = displayedRun.chunks.length;
     const visibleCount = replayCount ?? totalChunks;
 
+    const [isPlaying, setIsPlaying] = useState(false);
+
+    useEffect(() => {
+        if (!isPlaying || visibleCount >= totalChunks) return;
+
+        const timer = window.setTimeout(() => {
+            const nextCount = visibleCount + 1;
+            setReplayCount(nextCount);
+
+            if (nextCount === totalChunks) {
+                setIsPlaying(false);
+            }
+        }, 1000);
+
+        return () => window.clearTimeout(timer);
+    }, [isPlaying, visibleCount, totalChunks]);
+
     const [error, setError] = useState<string | null>(null);
 
     function inspectRun(selection: "current" | "previous") {
         setInspectedRun(selection);
+        setIsPlaying(false);
         setReplayCount(null);
     }
 
@@ -63,6 +81,7 @@ function App() {
             }));
 
             setInspectedRun("current");
+            setIsPlaying(false);
             setReplayCount(null);
 
             setError(null);
@@ -165,31 +184,53 @@ function App() {
                         </fieldset>
                     )}
 
-                    <div role="group" aria-label="Chunk playback">
-                    <button type="button" onClick={() => setReplayCount(1)}>
-                        Replay from first chunk
-                    </button>{" "}
+                        <div role="group" aria-label="Chunk playback">
+                        <button
+                            type="button"
+                            onClick={() => {
+                            setIsPlaying(false);
+                            setReplayCount(1);
+                            }}
+                        >
+                            Replay from first chunk
+                        </button>{" "}
 
-                    <button
-                        type="button"
-                        disabled={visibleCount >= totalChunks}
-                        onClick={() => setReplayCount(visibleCount + 1)}
-                    >
-                        Next chunk
-                    </button>{" "}
+                        <button
+                            type="button"
+                            disabled={totalChunks <= 1}
+                            onClick={() => {
+                            if (!isPlaying && visibleCount === totalChunks) {
+                                setReplayCount(1);
+                            }
+                            setIsPlaying(!isPlaying);
+                            }}
+                        >
+                            {isPlaying ? "Pause" : "Play"}
+                        </button>{" "}
 
-                    <button
-                        type="button"
-                        disabled={visibleCount >= totalChunks}
-                        onClick={() => setReplayCount(null)}
-                    >
-                        Show all
-                    </button>
+                        <button
+                            type="button"
+                            disabled={isPlaying || visibleCount >= totalChunks}
+                            onClick={() => setReplayCount(visibleCount + 1)}
+                        >
+                            Next chunk
+                        </button>{" "}
 
-                    <p role="status">
-                        Showing {visibleCount} of {totalChunks} chunks.
-                    </p>
-                    </div>
+                        <button
+                            type="button"
+                            disabled={visibleCount >= totalChunks}
+                            onClick={() => {
+                            setIsPlaying(false);
+                            setReplayCount(null);
+                            }}
+                        >
+                            Show all
+                        </button>
+
+                        <p role="status">
+                            Showing {visibleCount} of {totalChunks} chunks.
+                        </p>
+                        </div>
                 <ul>
                     {displayedRun.chunks.slice(0, visibleCount).map((chunk, index) => (
                         <li key={chunk.id}>
