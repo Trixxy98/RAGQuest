@@ -36,6 +36,9 @@ function App() {
 
     const [isPlaying, setIsPlaying] = useState(false);
 
+    const [playbackSpeed, setPlaybackSpeed] = useState(1);
+    const delayMs = 1000 / playbackSpeed;
+
     useEffect(() => {
         if (!isPlaying || visibleCount >= totalChunks) return;
 
@@ -46,10 +49,10 @@ function App() {
             if (nextCount === totalChunks) {
                 setIsPlaying(false);
             }
-        }, 1000);
+        }, delayMs);
 
         return () => window.clearTimeout(timer);
-    }, [isPlaying, visibleCount, totalChunks]);
+    }, [isPlaying, visibleCount, totalChunks, delayMs]);
 
     const [error, setError] = useState<string | null>(null);
 
@@ -226,7 +229,16 @@ function App() {
                         >
                             Show all
                         </button>
-
+                        
+                        <label htmlFor="playback-speed">Playback speed</label>{" "}
+                        <select
+                            id="playback-speed"
+                            value={playbackSpeed}
+                            onChange={(event) => setPlaybackSpeed(Number(event.currentTarget.value))}>
+                            <option value={0.5}>0.5x</option>
+                            <option value={1}>1x</option>
+                            <option value={2}>2x</option>
+                        </select>
                         <p role="status">
                             Showing {visibleCount} of {totalChunks} chunks.
                         </p>
