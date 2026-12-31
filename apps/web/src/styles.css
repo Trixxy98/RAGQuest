@@ -149,3 +149,8 @@
   .embedding-lab {
     grid-column: 1 / -1;
   }
+
+  .embedding-lab,
+  .retrieval-center {
+  grid-column: 1 / -1;
+}

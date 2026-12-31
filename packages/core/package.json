@@ -9,7 +9,8 @@
     },
     "exports": {
         ".": "./src/teachingChunks.ts",
-        "./teaching-embedding": "./src/teachingEmbedding.ts"
+        "./teaching-embedding": "./src/teachingEmbedding.ts",
+        "./teaching-retrieval": "./src/teachingRetrieval.ts"
     },
     "devDependencies": {
         "vitest": "^4.1.12"

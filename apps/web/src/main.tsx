@@ -7,6 +7,7 @@ import {RunComparison} from "./features/chunking/RunComparison";
 import { SourceInspector } from "./features/chunking/SourceInspector";
 import { TownMap } from "./game/TownMap";
 import { EmbeddingLab } from "./features/embedding/EmbeddingLab";
+import { RetrievalCenter } from "./features/retrieval/RetrievalCenter";
 
 const INITIAL_SIZE = 16;
 const INITIAL_OVERLAP = 4;
@@ -264,6 +265,7 @@ function App() {
                 </ul>
             </section>
             <EmbeddingLab chunks={displayedRun.chunks} />
+            <RetrievalCenter chunks={displayedRun.chunks} />
         </main>
     );
 }
