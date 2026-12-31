@@ -8,7 +8,8 @@
         "test": "vitest run"
     },
     "exports": {
-        ".": "./src/teachingChunks.ts"
+        ".": "./src/teachingChunks.ts",
+        "./teaching-embedding": "./src/teachingEmbedding.ts"
     },
     "devDependencies": {
         "vitest": "^4.1.12"

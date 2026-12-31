@@ -145,3 +145,7 @@
   main > section > h2 {
     scroll-margin-top: 1rem;
   }
+
+  .embedding-lab {
+    grid-column: 1 / -1;
+  }
